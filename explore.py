@@ -55,3 +55,9 @@ print(f"Of {len(ctids)} unique technique IDs referenced by CAPEC:")
 print(f"  Retired: {retired}")
 print(f"  Missing: {missing}")
 
+for tid in ctids:
+    entry = attack.get_technique(lookup, tid)
+    if entry["status"] == "unknown":
+        missing += 1
+    elif entry["status"] == "retired":
+        retired += 1
