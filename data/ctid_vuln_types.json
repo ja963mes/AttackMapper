@@ -1,0 +1,120 @@
+{
+  "source": {
+    "name": "MITRE CTID, Mapping ATT&CK to CVE for Impact: Vulnerability Type mappings",
+    "url": "https://github.com/center-for-threat-informed-defense/attack_to_cve/blob/master/methodology.md",
+    "license": "Apache-2.0",
+    "attack_version": "13.1 (all techniques below checked active in Enterprise ATT&CK 20.1)",
+    "notes": [
+      "The source table names vulnerability types, not CWE IDs. The CWE IDs below were matched to each type by name.",
+      "Skipped rows with no single matching CWE: General Improper Access Control, General Credential Management Errors, Weak Password/Hashing, General Cryptographic Issues.",
+      "Dropped the Mobile-only technique T1446 from Overly Restrictive Account Lockout Mechanism.",
+      "Rows that point to the source's Functionality section keep only the techniques the row itself lists."
+    ]
+  },
+  "types": {
+    "Authentication Bypass by Capture-replay": {
+      "cwes": ["CWE-294"],
+      "exploitation": ["T1040"], "primary": ["T1190"], "secondary": []
+    },
+    "Improper Restriction of Excessive Authentication Attempts": {
+      "cwes": ["CWE-307"],
+      "exploitation": ["T1110.001"], "primary": ["T1078"], "secondary": []
+    },
+    "Overly Restrictive Account Lockout Mechanism": {
+      "cwes": ["CWE-645"],
+      "exploitation": ["T1110"], "primary": ["T1531"], "secondary": []
+    },
+    "Use of Password Hash Instead of Password for Authentication": {
+      "cwes": ["CWE-836"],
+      "exploitation": [], "primary": ["T1550.002"], "secondary": []
+    },
+    "Cleartext Transmission of Sensitive Information": {
+      "cwes": ["CWE-319"],
+      "exploitation": ["T1040"], "primary": ["T1552"], "secondary": ["T1078"]
+    },
+    "Hard-coded Credentials": {
+      "cwes": ["CWE-798"],
+      "exploitation": [], "primary": ["T1078.001"], "secondary": []
+    },
+    "XML External Entity (XXE)": {
+      "cwes": ["CWE-611"],
+      "exploitation": [], "primary": ["T1059"], "secondary": ["T1005", "T1046"]
+    },
+    "XML Entity Expansion (XEE)": {
+      "cwes": ["CWE-776"],
+      "exploitation": [], "primary": ["T1499.004"], "secondary": []
+    },
+    "URL Redirection to Untrusted Site ('Open Redirect')": {
+      "cwes": ["CWE-601"],
+      "exploitation": ["T1566.002"], "primary": [], "secondary": ["T1036"]
+    },
+    "Cross-site Scripting (XSS)": {
+      "cwes": ["CWE-79"],
+      "exploitation": ["T1189", "T1204.001"], "primary": ["T1059.007"], "secondary": ["T1557"]
+    },
+    "OS Command Injection": {
+      "cwes": ["CWE-78"],
+      "exploitation": ["T1133"], "primary": ["T1059"], "secondary": []
+    },
+    "SQL Injection": {
+      "cwes": ["CWE-89"],
+      "exploitation": [], "primary": ["T1059"], "secondary": ["T1005", "T1505.003", "T1136", "T1190", "T1565.001"]
+    },
+    "Code Injection": {
+      "cwes": ["CWE-94"],
+      "exploitation": [], "primary": ["T1059"], "secondary": []
+    },
+    "Directory Traversal (Relative and Absolute)": {
+      "cwes": ["CWE-22", "CWE-23", "CWE-36"],
+      "exploitation": ["T1202"], "primary": [], "secondary": []
+    },
+    "Symlink Attacks": {
+      "cwes": ["CWE-59", "CWE-61"],
+      "exploitation": ["T1202"], "primary": [], "secondary": []
+    },
+    "Untrusted/Uncontrolled/Unquoted Search Path": {
+      "cwes": ["CWE-426", "CWE-427", "CWE-428"],
+      "exploitation": [], "primary": ["T1574"], "secondary": []
+    },
+    "Unrestricted File Upload": {
+      "cwes": ["CWE-434"],
+      "exploitation": [], "primary": ["T1505.003"], "secondary": ["T1059"]
+    },
+    "Deserialization of Untrusted Data": {
+      "cwes": ["CWE-502"],
+      "exploitation": [], "primary": ["T1059"], "secondary": []
+    },
+    "Infinite Loop": {
+      "cwes": ["CWE-835"],
+      "exploitation": [], "primary": ["T1499.004"], "secondary": []
+    },
+    "Cross-site Request Forgery (CSRF)": {
+      "cwes": ["CWE-352"],
+      "exploitation": ["T1204.001"], "primary": ["T1068"], "secondary": []
+    },
+    "Session Fixation": {
+      "cwes": ["CWE-384"],
+      "exploitation": [], "primary": ["T1563"], "secondary": []
+    },
+    "Uncontrolled Resource Consumption": {
+      "cwes": ["CWE-400"],
+      "exploitation": [], "primary": ["T1499"], "secondary": []
+    },
+    "Server-Side Request Forgery (SSRF)": {
+      "cwes": ["CWE-918"],
+      "exploitation": ["T1133"], "primary": ["T1090"], "secondary": ["T1135", "T1005"]
+    }
+  },
+  "inferred": {
+    "CWE-1333": {
+      "type": "Uncontrolled Resource Consumption",
+      "via": ["CWE-407", "CWE-405", "CWE-400"],
+      "reason": "ReDoS. CWE-1333 is a descendant of CWE-400 in the CWE research view (1333 -> 407 -> 405 -> 400)."
+    },
+    "CWE-407": {
+      "type": "Uncontrolled Resource Consumption",
+      "via": ["CWE-405", "CWE-400"],
+      "reason": "Inefficient Algorithmic Complexity. CWE-407 is a descendant of CWE-400 in the CWE research view (407 -> 405 -> 400)."
+    }
+  }
+}
