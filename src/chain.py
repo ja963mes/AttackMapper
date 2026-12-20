@@ -6,6 +6,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from packaging.utils import canonicalize_name
+
 import attack
 import ctid
 import mapping
@@ -48,6 +50,7 @@ class Vulnerability:
     summary: str
     cwes: list
     aliases: list = field(default_factory=list)
+    ranges: list = field(default_factory=list)  # OSV ECOSYSTEM event lists, for upgrade advice
 
 
 @dataclass
@@ -78,11 +81,27 @@ class Result:
     vulnerabilities: dict = field(default_factory=dict)
 
 
-def vulnerabilities(response, fetch=None):
+def _ranges(record, package):
+    """The record's ECOSYSTEM version ranges for this PyPI package (all packages if None)."""
+    found = []
+    for affected in record.get("affected", []):
+        pkg = affected.get("package", {})
+        if pkg.get("ecosystem") != "PyPI":
+            continue
+        if package is not None and canonicalize_name(pkg.get("name", "")) != package:
+            continue
+        for rng in affected.get("ranges", []):
+            if rng.get("type") == "ECOSYSTEM":
+                found.append(rng.get("events", []))
+    return found
+
+
+def vulnerabilities(response, fetch=None, package=None):
     """Turn one OSV query response into vulnerabilities, one per group of alias records.
 
     The GHSA record names the vulnerability when there is one. CWEs are pooled
     from every record in the group, with the GHSA alias fallback if none has any.
+    package: normalized name, so only that package's version ranges are kept.
     """
     known = osv.records_by_id(response)
     result = []
@@ -107,7 +126,8 @@ def vulnerabilities(response, fetch=None):
             names.update(record.get("aliases", []))
         names.discard(main["id"])
 
-        result.append(Vulnerability(main["id"], main.get("summary", ""), cwes, sorted(names)))
+        ranges = [events for record in group for events in _ranges(record, package)]
+        result.append(Vulnerability(main["id"], main.get("summary", ""), cwes, sorted(names), ranges))
     return result
 
 
@@ -139,7 +159,7 @@ def map_packages(packages, tables, query=None, fetch=None):
     query = query or osv.fetch_osv
     result = Result()
     for pkg in packages:
-        vulns = vulnerabilities(query(pkg.name, pkg.val), fetch=fetch)
+        vulns = vulnerabilities(query(pkg.name, pkg.val), fetch=fetch, package=pkg.name)
         result.vulnerabilities[pkg.name] = vulns
         if not vulns:
             result.dead_ends.append(DeadEnd(pkg.name, pkg.val, NO_VULNS))
