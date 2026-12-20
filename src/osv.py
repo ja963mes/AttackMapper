@@ -24,6 +24,33 @@ def records_by_id(response):
     return {vuln["id"]: vuln for vuln in response.get("vulns", [])}
 
 
+def group_records(response):
+    """Group records that describe the same vulnerability.
+
+    OSV often returns one vulnerability as several records (a GHSA and a PYSEC,
+    say) that list each other, or a shared CVE, as aliases. Records linked
+    through any alias end up in the same group.
+    """
+    parent = {}
+
+    def root(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    vulns = response.get("vulns", [])
+    for vuln in vulns:
+        for alias in vuln.get("aliases", []):
+            parent[root(alias)] = root(vuln["id"])
+
+    groups = {}
+    for vuln in vulns:
+        groups.setdefault(root(vuln["id"]), []).append(vuln)
+    return list(groups.values())
+
+
 def resolve_cwes(record, known=None, fetch=None):
     """Return the record's CWE IDs, borrowing them from a GHSA alias when it has none.
 

@@ -79,6 +79,17 @@ def test_resolve_cwes_no_ghsa_alias():
     assert resolve_cwes(record, fetch=no_network) == []
 
 
+def test_group_records_joins_aliases():
+    groups = osv.group_records(load_fixture())
+    assert len(groups) == 38
+    sqli = next(g for g in groups if any(r["id"] == "PYSEC-2022-190" for r in g))
+    assert sorted(r["id"] for r in sqli) == ["GHSA-2gwj-7jmv-h26r", "PYSEC-2022-190"]
+
+
+def test_group_records_empty():
+    assert osv.group_records({}) == []
+
+
 # --- 2.6 cache ---
 
 def test_fetch_osv_second_call_uses_cache(tmp_path, monkeypatch):

@@ -1,4 +1,40 @@
-from attack import build_technique_lookup, get_technique
+from attack import build_replacements, build_technique_lookup, get_technique, resolve
+
+
+def _technique(stix_id, tid, revoked=False):
+    obj = {
+        "type": "attack-pattern",
+        "id": stix_id,
+        "name": tid,
+        "external_references": [{"source_name": "mitre-attack", "external_id": tid}],
+    }
+    if revoked:
+        obj["revoked"] = True
+    return obj
+
+
+def test_revoked_technique_gets_its_replacement():
+    stix = {"objects": [
+        _technique("attack-pattern--old", "T1562.001", revoked=True),
+        _technique("attack-pattern--new", "T1685"),
+        {"type": "relationship", "relationship_type": "revoked-by",
+         "source_ref": "attack-pattern--old", "target_ref": "attack-pattern--new"},
+    ]}
+    assert build_replacements(stix) == {"T1562.001": "T1685"}
+    lookup = build_technique_lookup(stix)
+    assert lookup["T1562.001"]["replaced_by"] == "T1685"
+    assert "replaced_by" not in lookup["T1685"]
+
+
+def test_resolve_follows_a_chain_of_replacements():
+    lookup = {
+        "T1": {"status": "retired", "replaced_by": "T2"},
+        "T2": {"status": "retired", "replaced_by": "T3"},
+        "T3": {"status": "active"},
+    }
+    assert resolve(lookup, "T1") == ("T3", ["T1", "T2"])
+    assert resolve(lookup, "T3") == ("T3", [])
+    assert resolve(lookup, "T9") == ("T9", [])
 
 
 def test_build_technique_lookup():
