@@ -1,5 +1,5 @@
 """Combine every CWE -> ATT&CK source, keeping where each link came from."""
-import ctid
+from . import ctid
 
 
 def techniques_for_cwe(cwe, cwe_to_capec, capec_to_attack, ctid_lookup):

@@ -1,4 +1,4 @@
-from capec import build_cwe_to_capec, parse_attack_ids, parse_related_weaknesses, build_capec_to_attack
+from attackmapper.capec import build_cwe_to_capec, parse_attack_ids, parse_related_weaknesses, build_capec_to_attack
 
 def test_parse_related_weaknesses_capec_49():
     text = "::521::262::263::257::654::307::308::309::"

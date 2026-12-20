@@ -1,9 +1,9 @@
 import json
 from pathlib import Path
 
-import chain
-from chain import NO_ATTACK, NO_CWE, NO_VULNS, Tables, Vulnerability, load_tables, map_packages, score, trace
-from requirements_parser import Pinned
+from attackmapper import chain
+from attackmapper.chain import NO_ATTACK, NO_CWE, NO_VULNS, Tables, Vulnerability, load_tables, map_packages, score, trace
+from attackmapper.requirements_parser import Pinned
 
 FIXTURE = Path(__file__).parent / "fixtures" / "osv_django_3.2.0.json"
 

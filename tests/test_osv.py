@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-import osv
-from osv import extract_cwes, extract_ids, fetch_osv, fetch_vuln, records_by_id, resolve_cwes
+from attackmapper import osv
+from attackmapper.osv import extract_cwes, extract_ids, fetch_osv, fetch_vuln, records_by_id, resolve_cwes
 
 FIXTURE = Path(__file__).parent / "fixtures" / "osv_django_3.2.0.json"
 VULN_FIXTURE = Path(__file__).parent / "fixtures" / "osv_vuln_GHSA-2gwj-7jmv-h26r.json"
@@ -120,3 +120,29 @@ def test_fetch_vuln_caches_not_found(tmp_path, monkeypatch):
     assert fetch_vuln("GHSA-xxxx-xxxx-xxxx", cache_dir=tmp_path) is None
     assert fetch_vuln("GHSA-xxxx-xxxx-xxxx", cache_dir=tmp_path) is None
     assert calls == ["GHSA-xxxx-xxxx-xxxx"]
+
+
+# --- 7.2 OSV unreachable ---
+
+import urllib.error
+
+import pytest
+
+
+def test_unreachable_osv_raises_osv_error(tmp_path, monkeypatch):
+    def offline(*args, **kwargs):
+        raise urllib.error.URLError("no internet")
+
+    monkeypatch.setattr(osv.urllib.request, "urlopen", offline)
+    with pytest.raises(osv.OSVError, match="could not reach api.osv.dev"):
+        fetch_osv("django", "3.2.0", cache_dir=tmp_path)
+    assert not any(tmp_path.rglob("*.json"))  # nothing broken left in the cache
+
+
+def test_osv_server_error_raises_osv_error(tmp_path, monkeypatch):
+    def server_error(*args, **kwargs):
+        raise urllib.error.HTTPError("https://api.osv.dev", 503, "Service Unavailable", {}, None)
+
+    monkeypatch.setattr(osv.urllib.request, "urlopen", server_error)
+    with pytest.raises(osv.OSVError, match="HTTP 503"):
+        fetch_vuln("GHSA-xxxx-xxxx-xxxx", cache_dir=tmp_path)

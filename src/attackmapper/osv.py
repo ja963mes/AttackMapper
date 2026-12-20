@@ -8,6 +8,10 @@ from pathlib import Path
 CACHE_DIR = Path(".cache") / "osv"
 
 
+class OSVError(Exception):
+    """OSV couldn't be reached, or answered with an error."""
+
+
 def extract_ids(response):
     id_list = []
     for vuln in response.get("vulns", []):
@@ -121,16 +125,29 @@ def _post_query(name, version):
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    try:
+        return _request(request)
+    except urllib.error.HTTPError as e:
+        raise OSVError(f"api.osv.dev answered with HTTP {e.code}") from e
 
 
 def _get_vuln(vuln_id):
     url = "https://api.osv.dev/v1/vulns/" + vuln_id
     try:
-        with urllib.request.urlopen(url, timeout=30) as response:
-            return json.load(response)
+        return _request(url)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None
+        raise OSVError(f"api.osv.dev answered with HTTP {e.code}") from e
+
+
+def _request(request):
+    """Send a request and parse the JSON answer. HTTP errors pass through for the caller to judge."""
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError:
         raise
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+        reason = getattr(e, "reason", None) or e
+        raise OSVError(f"could not reach api.osv.dev ({reason})") from e

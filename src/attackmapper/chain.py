@@ -8,12 +8,12 @@ from pathlib import Path
 
 from packaging.utils import canonicalize_name
 
-import attack
-import ctid
-import mapping
-import osv
+from . import attack
+from . import ctid
+from . import mapping
+from . import osv
 
-DATA_DIR = Path(__file__).parent.parent / "data"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 # Where a chain can stop.
 NO_VULNS = "no vulnerabilities"

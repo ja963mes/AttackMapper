@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from ctid import build_cwe_lookup, label, load_cwe_lookup, techniques
-from mapping import techniques_for_cwe
+from attackmapper.ctid import build_cwe_lookup, label, load_cwe_lookup, techniques
+from attackmapper.mapping import techniques_for_cwe
 
 DATA_FILE = Path(__file__).parent.parent / "data" / "ctid_vuln_types.json"
 

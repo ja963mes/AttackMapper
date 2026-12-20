@@ -1,4 +1,4 @@
-from attack import build_replacements, build_technique_lookup, get_technique, resolve
+from attackmapper.attack import build_replacements, build_technique_lookup, get_technique, resolve
 
 
 def _technique(stix_id, tid, revoked=False):

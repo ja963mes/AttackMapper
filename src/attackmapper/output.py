@@ -3,8 +3,8 @@ import json
 from collections import Counter
 from datetime import date
 
-import chain
-import upgrade
+from . import chain
+from . import upgrade
 
 ATTACK_VERSION = "20"
 LAYER_FORMAT = "4.5"

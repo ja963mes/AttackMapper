@@ -1,13 +1,13 @@
 """Rebuild the lookup tables in data/ from MITRE's source files.
 
-Run from the project root:  python src/build_data.py
+Run from the project root:  python -m attackmapper.build_data
 Needs data/1000.csv (CAPEC) and data/enterprise-attack-20.1.json (ATT&CK STIX).
 """
 import json
 
-import attack
-import capec
-from chain import DATA_DIR
+from . import attack
+from . import capec
+from .chain import DATA_DIR
 
 
 def main():
